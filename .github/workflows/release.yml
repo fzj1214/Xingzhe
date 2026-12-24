@@ -12,6 +12,11 @@ on:
         required: false
         default: false
         type: boolean
+      skip_macos:
+        description: "跳过云端 macOS 构建（本地已上传 macOS 包时使用）"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -19,6 +24,7 @@ permissions:
 jobs:
   build-macos:
     name: Build macOS (arm64)
+    if: ${{ !inputs.skip_macos }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -123,6 +129,7 @@ jobs:
   publish:
     name: Publish GitHub Release
     needs: [build-macos, build-windows]
+    if: ${{ always() && needs.build-windows.result == 'success' && (needs.build-macos.result == 'success' || (inputs.skip_macos && needs.build-macos.result == 'skipped')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -142,10 +149,14 @@ jobs:
           PRERELEASE: ${{ inputs.prerelease }}
         run: |
           cd release-assets
-          sha256sum *.zip | tee SHA256SUMS.txt
-
           MAC_ZIP="Xingzhe-${TAG}-macos-arm64.zip"
           WIN_ZIP="Xingzhe-${TAG}-windows-x64.zip"
+
+          if [ ! -f "$MAC_ZIP" ]; then
+            gh release download "$TAG" -p "$MAC_ZIP" -D .
+          fi
+
+          sha256sum "$MAC_ZIP" "$WIN_ZIP" | tee SHA256SUMS.txt
 
           cat > ../release-notes.md <<EOF
           ## 醒着 ${TAG}
