@@ -1,0 +1,182 @@
+<Window x:Class="Xingzhe.Panel" x:ClassModifier="internal"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="醒着" WindowStyle="None" ResizeMode="NoResize" SizeToContent="WidthAndHeight"
+ AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False"
+ UseLayoutRounding="True" FontFamily="Microsoft YaHei UI" FontSize="13"
+ TextOptions.TextFormattingMode="Display" Foreground="#332B27"
+ WindowStartupLocation="CenterScreen" Icon="Cup.ico">
+ <Window.Resources>
+  <SolidColorBrush x:Key="Muted" Color="#776E68"/>
+  <SolidColorBrush x:Key="Accent" Color="#BF5617"/>
+  <Style x:Key="IconButton" TargetType="Button">
+   <Setter Property="Width" Value="30"/><Setter Property="Height" Value="30"/>
+   <Setter Property="Foreground" Value="#706862"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="Button">
+     <Border x:Name="Back" CornerRadius="8" Background="Transparent">
+      <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Back" Property="Background" Value="#11000000"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="Back" Property="Background" Value="#22000000"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="RadioButton">
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Margin" Value="3"/>
+   <Setter Property="Height" Value="35"/>
+   <Setter Property="Foreground" Value="#48413C"/>
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="RadioButton">
+     <Border x:Name="Box" CornerRadius="9" Background="#F4F1ED" BorderBrush="Transparent" BorderThickness="1">
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Background" Value="#EDE7DF"/></Trigger>
+      <Trigger Property="IsChecked" Value="True">
+       <Setter TargetName="Box" Property="Background" Value="#FFF0DA"/>
+       <Setter TargetName="Box" Property="BorderBrush" Value="#F0AA65"/>
+       <Setter Property="Foreground" Value="#A14510"/><Setter Property="FontWeight" Value="DemiBold"/>
+      </Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="CheckBox">
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="CheckBox">
+     <Border x:Name="Row" Padding="12,10" Background="Transparent" CornerRadius="10">
+      <DockPanel>
+       <Border DockPanel.Dock="Right" x:Name="Track" Width="36" Height="21" CornerRadius="11" Background="#C8C4BE">
+        <Ellipse x:Name="Thumb" Margin="3" Width="15" Height="15" Fill="White" HorizontalAlignment="Left"/>
+       </Border>
+       <ContentPresenter VerticalAlignment="Center"/>
+      </DockPanel>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsChecked" Value="True">
+       <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+       <Setter TargetName="Track" Property="Background" Value="#E47B27"/>
+      </Trigger>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#08000000"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="Caption" TargetType="TextBlock">
+   <Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="FontSize" Value="11.5"/>
+  </Style>
+  <Style x:Key="Label" TargetType="TextBlock">
+   <Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="FontSize" Value="12"/>
+   <Setter Property="FontWeight" Value="DemiBold"/>
+  </Style>
+ </Window.Resources>
+ <Viewbox x:Name="Scaler" StretchDirection="DownOnly" Stretch="Uniform">
+ <Border x:Name="Surface" CornerRadius="21" Margin="16" Width="356" BorderThickness="1" BorderBrush="#DAD3CA" Padding="18,13,18,15">
+  <Border.Effect><DropShadowEffect Color="#462E20" BlurRadius="21" Opacity="0.18" ShadowDepth="4"/></Border.Effect>
+  <Border.Background>
+   <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+    <GradientStop Color="#FFF9F0"/><GradientStop Color="#FFFEFC" Offset="0.43"/>
+   </LinearGradientBrush>
+  </Border.Background>
+  <StackPanel>
+   <Grid x:Name="Header" Background="Transparent">
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+     <TextBlock FontWeight="Bold" FontSize="17" Text="醒着"/>
+     <Border CornerRadius="10" Margin="10,1,0,0" Padding="8,3" Background="#0C693D1A">
+      <StackPanel Orientation="Horizontal">
+       <Ellipse x:Name="Dot" Width="6" Height="6" Fill="#99928C" Margin="0,0,5,0"/>
+       <TextBlock x:Name="Badge" FontSize="11" Text="待机" Foreground="#695C52"/>
+      </StackPanel>
+     </Border>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+     <Button x:Name="Settings" Style="{StaticResource IconButton}" FontFamily="Segoe MDL2 Assets" FontSize="16" Content="&#xE713;" ToolTip="设置" AutomationProperties.Name="设置"/>
+     <Button x:Name="Dismiss" Style="{StaticResource IconButton}" FontFamily="Segoe MDL2 Assets" FontSize="13" Content="&#xE711;" ToolTip="收起到系统托盘" AutomationProperties.Name="收起"/>
+    </StackPanel>
+   </Grid>
+   <Button x:Name="Cup" HorizontalAlignment="Center" Cursor="Hand" Margin="0,1,0,9" Width="134" Height="134">
+    <Button.Template>
+     <ControlTemplate TargetType="Button">
+      <Grid x:Name="Hit" RenderTransformOrigin="0.5,0.5" Background="Transparent">
+       <ContentPresenter/>
+      </Grid>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Hit" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="1.035" ScaleY="1.035"/></Setter.Value></Setter></Trigger>
+       <Trigger Property="IsPressed" Value="True"><Setter TargetName="Hit" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="0.96" ScaleY="0.96"/></Setter.Value></Setter></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Button.Template>
+    <Grid Width="134" Height="134">
+     <Ellipse Margin="5" StrokeThickness="3.5" Stroke="#EDE4D9"/>
+     <Path x:Name="Ring" Stroke="#EF8B39" StrokeThickness="3.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+     <Ellipse Margin="15" Fill="#F4E9DA"/>
+     <Ellipse x:Name="Hot" Margin="15" Visibility="Collapsed">
+      <Ellipse.Effect><DropShadowEffect Color="#E7791D" BlurRadius="15" Opacity="0.32" ShadowDepth="4"/></Ellipse.Effect>
+      <Ellipse.Fill><LinearGradientBrush StartPoint="0.27,0" EndPoint="0.64,1"><GradientStop Color="#FFBB62"/><GradientStop Color="#E66D1F" Offset="1"/></LinearGradientBrush></Ellipse.Fill>
+     </Ellipse>
+     <Canvas Width="64" Height="64" x:Name="Glyph" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <Path x:Name="Steam" Visibility="Hidden" Stroke="White" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+            Data="M18,18 C24,11 13,11 19,4 M29,18 C35,11 24,10 30,2 M40,18 C46,11 35,11 41,4"/>
+      <Path x:Name="Handle" Stroke="#83654D" StrokeThickness="3.4" Data="M48,27 C64,24 61,42 47,41"/>
+      <Path x:Name="Mug" Stroke="#83654D" StrokeThickness="3.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+           Data="M10,25 L49,25 C49,44 44,49 31,49 L28,49 C15,49 10,42 10,25 Z M7,55 Q30,59 52,55"/>
+     </Canvas>
+    </Grid>
+   </Button>
+   <TextBlock x:Name="State" HorizontalAlignment="Center" FontSize="18" FontWeight="DemiBold" Text="未开启防休眠"/>
+   <TextBlock x:Name="Detail" HorizontalAlignment="Center" FontSize="12.5" Foreground="{StaticResource Muted}" Margin="0,5,0,0"/>
+   <Grid Margin="2,20,2,6">
+    <TextBlock Text="持续时间" Style="{StaticResource Label}"/>
+    <TextBlock x:Name="EndTime" HorizontalAlignment="Right" Style="{StaticResource Caption}"/>
+   </Grid>
+   <UniformGrid x:Name="Times" Columns="3" Rows="2" Margin="-3,0"/>
+   <Grid Margin="2,13,2,8">
+    <TextBlock Text="唤醒选项" Style="{StaticResource Label}"/>
+    <TextBlock x:Name="OptionHint" HorizontalAlignment="Right" Style="{StaticResource Caption}"/>
+   </Grid>
+   <Border Background="#F8F6F2" CornerRadius="13" BorderBrush="#EEEAE4" BorderThickness="1">
+    <StackPanel>
+     <CheckBox x:Name="Display" AutomationProperties.Name="屏幕常亮">
+      <StackPanel Orientation="Horizontal">
+       <Path Stroke="#8E6446" StrokeThickness="1.6" StrokeLineJoin="Round" VerticalAlignment="Center" Width="22" Height="20" Data="M2,2 H20 V14 H2 Z M11,14 V18 M6,18 H16"/>
+       <StackPanel Margin="10,0,0,0"><TextBlock Text="屏幕常亮" FontWeight="DemiBold"/><TextBlock Text="阻止显示器因空闲而熄灭" Margin="0,2,0,0" Style="{StaticResource Caption}"/></StackPanel>
+      </StackPanel>
+     </CheckBox>
+     <Border Background="#E9E3DC" Height="1" Margin="44,0,12,0"/>
+     <CheckBox x:Name="Lid" AutomationProperties.Name="合盖不休眠">
+      <StackPanel Orientation="Horizontal">
+       <Path Stroke="#8E6446" StrokeThickness="1.6" StrokeLineJoin="Round" VerticalAlignment="Center" Width="22" Height="20" Data="M3,3 H19 V14 H3 Z M3,14 L1,17 H21 L19,14"/>
+       <StackPanel Margin="10,0,0,0"><TextBlock Text="合盖不休眠" FontWeight="DemiBold"/><TextBlock x:Name="LidHint" Margin="0,2,0,0" Style="{StaticResource Caption}"/></StackPanel>
+      </StackPanel>
+     </CheckBox>
+     <Border Background="#E9E3DC" Height="1" Margin="44,0,12,0"/>
+     <Grid Margin="12,8,10,9">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+       <Path Stroke="#8E6446" StrokeThickness="1.6" StrokeLineJoin="Round" VerticalAlignment="Center" Width="22" Height="20" Data="M1,5 H18 V15 H1 Z M21,8 V12 M5,8 V12 M8,8 V12"/>
+       <TextBlock Text="电量保护" Margin="10,0,0,0" VerticalAlignment="Center" FontWeight="DemiBold"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+       <Button x:Name="Minus" Content="−" FontSize="17" Style="{StaticResource IconButton}" AutomationProperties.Name="降低阈值"/>
+       <TextBox x:Name="Limit" Width="36" MaxLength="3" BorderThickness="0" Background="Transparent" Foreground="{StaticResource Accent}" FontSize="14" FontWeight="DemiBold" TextAlignment="Right" VerticalAlignment="Center" ToolTip="输入 1 到 100，按回车确认" AutomationProperties.Name="电量阈值百分比"/>
+       <TextBlock Text="%" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="1,0,4,0"/>
+       <Button x:Name="Plus" Content="+" FontSize="17" Style="{StaticResource IconButton}" AutomationProperties.Name="提高阈值"/>
+      </StackPanel>
+     </Grid>
+    </StackPanel>
+   </Border>
+   <TextBlock x:Name="Foot" FontSize="11.5" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="2,11,2,0" LineHeight="18"/>
+   <Border x:Name="NoticeBox" Visibility="Collapsed" Padding="10,6" CornerRadius="8" Background="#FFF0DA" Margin="0,9,0,0">
+    <DockPanel><Button x:Name="NoticeAction" DockPanel.Dock="Right" Content="×" Style="{StaticResource IconButton}"/>
+     <TextBlock x:Name="Notice" TextWrapping="Wrap" FontSize="12" Foreground="#974214" VerticalAlignment="Center"/>
+    </DockPanel>
+   </Border>
+  </StackPanel>
+ </Border>
+ </Viewbox>
+</Window>
