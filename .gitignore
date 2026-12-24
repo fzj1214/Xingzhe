@@ -1,2 +1,7 @@
 build/
 .DS_Store
+windows/**/bin/
+windows/**/obj/
+/dist/
+/windows/测试记录.md
+/windows/Tests/idle-probe.csv

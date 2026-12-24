@@ -1,5 +1,7 @@
 # 醒着
 
+> **Windows 11 x64** 也可使用[Windows 托盘版](windows/README.md)，支持定时防休眠、屏幕常亮、合盖控制和可调的低电量保护。下文介绍 macOS 版。
+
 一键让 Mac 保持唤醒的菜单栏小工具，为 Apple 芯片原生编译（arm64），界面全中文。
 思路参考开源项目 [Macchiato](https://github.com/ObservedObserver/Macchiato)（Apache-2.0），代码重写。
 
