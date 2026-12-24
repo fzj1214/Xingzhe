@@ -1,0 +1,186 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "发布版本标签（例如 v1.1.0）"
+        required: true
+        type: string
+      prerelease:
+        description: "标记为预发布（Pre-release）"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos:
+    name: Build macOS (arm64)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate tag and sync version
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid tag: $TAG (expected e.g. v1.1.0)" >&2
+            exit 1
+          fi
+          VERSION="${TAG#v}"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" Resources/Info.plist
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Run self-tests
+        run: ./test.sh
+
+      - name: Build and sign app
+        run: ./build.sh
+
+      - name: Package macOS zip
+        run: |
+          ASSET="Xingzhe-${TAG}-macos-arm64.zip"
+          ditto -c -k --sequesterRsrc --keepParent "build/醒着.app" "build/${ASSET}"
+          TMPD="$(mktemp -d)"
+          ditto -x -k "build/${ASSET}" "$TMPD"
+          codesign --verify --strict "$TMPD/醒着.app"
+          rm -rf "$TMPD"
+          echo "ASSET=build/${ASSET}" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: ${{ env.ASSET }}
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows (x64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Validate tag, test, and build
+        shell: pwsh
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if ($env:TAG -notmatch '^v\d+\.\d+\.\d+([.-][0-9A-Za-z.-]+)?$') {
+            throw "Invalid tag: $($env:TAG) (expected e.g. v1.1.0)"
+          }
+          $version = $env:TAG.Substring(1)
+          $semver = ($version -split '-')[0]
+          .\windows\build.ps1 -Version $semver
+          if (!(Test-Path -LiteralPath 'dist\醒着.exe')) {
+            throw 'dist\醒着.exe not found'
+          }
+
+      - name: Package Windows zip (UTF-8)
+        id: pkg
+        shell: pwsh
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          $asset = "Xingzhe-$($env:TAG)-windows-x64.zip"
+          New-Item -ItemType Directory -Force -Path 'release-out' | Out-Null
+          $zipPath = Join-Path (Resolve-Path 'release-out').Path $asset
+          $distPath = (Resolve-Path 'dist').Path
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          [System.IO.Compression.ZipFile]::CreateFromDirectory(
+            $distPath,
+            $zipPath,
+            [System.IO.Compression.CompressionLevel]::Optimal,
+            $false,
+            [System.Text.Encoding]::UTF8
+          )
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+          try {
+            $names = $zip.Entries | ForEach-Object { $_.FullName }
+            Write-Host "Archive entries: $($names -join ', ')"
+            if ($names -notcontains '醒着.exe') {
+              throw "Expected '醒着.exe' in zip, found: $($names -join ', ')"
+            }
+          } finally {
+            $zip.Dispose()
+          }
+          "ASSET=$zipPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: ${{ steps.pkg.outputs.ASSET }}
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: [build-macos, build-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS and publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          cd release-assets
+          sha256sum *.zip | tee SHA256SUMS.txt
+
+          MAC_ZIP="Xingzhe-${TAG}-macos-arm64.zip"
+          WIN_ZIP="Xingzhe-${TAG}-windows-x64.zip"
+
+          cat > ../release-notes.md <<EOF
+          ## 醒着 ${TAG}
+
+          提供 **macOS（Apple Silicon，macOS 14+）** 与 **Windows 11 x64** 双平台可执行文件。
+
+          ### 下载与安装
+
+          #### macOS（Apple Silicon）
+          1. 下载 \`${MAC_ZIP}\`，解压后将 \`醒着.app\` 拖入 \`/Applications\`。
+          2. 本构建采用本地 ad-hoc 签名、未经过 Apple 公证；首次打开若提示「已损坏」或「无法验证开发者」，在终端执行一次：
+             \`\`\`sh
+             xattr -cr /Applications/醒着.app
+             \`\`\`
+
+          #### Windows 11 x64
+          1. 下载 \`${WIN_ZIP}\` 并解压，双击 \`醒着.exe\` 即可运行（已内置 .NET 运行时，无需安装 SDK）。
+          2. 未经过商业代码签名，若弹出 Windows SmartScreen 提示，点击「更多信息」→「仍要运行」即可。详见压缩包内 \`README.md\`。
+
+          ### 校验和（SHA-256）
+          \`\`\`
+          $(cat SHA256SUMS.txt)
+          \`\`\`
+          EOF
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$MAC_ZIP" "$WIN_ZIP" SHA256SUMS.txt --clobber
+            gh release edit "$TAG" --title "醒着 ${TAG}" --notes-file ../release-notes.md
+          else
+            ARGS=(release create "$TAG" "$MAC_ZIP" "$WIN_ZIP" SHA256SUMS.txt
+              --title "醒着 ${TAG}"
+              --notes-file ../release-notes.md
+              --target "$GITHUB_SHA")
+            if [ "$PRERELEASE" = "true" ]; then
+              ARGS+=(--prerelease)
+            fi
+            gh "${ARGS[@]}"
+          fi

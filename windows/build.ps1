@@ -1,5 +1,5 @@
 # Build a self-contained Windows x64 executable. Run with PowerShell 5.1+.
-param([switch]$SkipTests, [switch]$NativeProbe, [switch]$NoRestore)
+param([switch]$SkipTests, [switch]$NativeProbe, [switch]$NoRestore, [string]$Version = '')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Push-Location -LiteralPath $root
@@ -24,7 +24,9 @@ try {
             if ($LASTEXITCODE) { throw 'Native checks failed' }
         }
     }
-    & $cli publish windows\Xingzhe\Xingzhe.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true --nologo -o dist @extra
+    $publishArgs = @()
+    if ($Version) { $publishArgs += "-p:Version=$Version" }
+    & $cli publish windows\Xingzhe\Xingzhe.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true --nologo -o dist @extra @publishArgs
     if ($LASTEXITCODE) { throw 'Publish failed' }
     Copy-Item -LiteralPath 'LICENSE','windows\README.md' -Destination 'dist'
 } finally {

@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>醒着</AssemblyName>
     <RootNamespace>Xingzhe</RootNamespace>
-    <Version>1.2.0</Version>
+    <Version>1.1.0</Version>
     <Product>醒着</Product>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon Condition="Exists('Cup.ico')">Cup.ico</ApplicationIcon>

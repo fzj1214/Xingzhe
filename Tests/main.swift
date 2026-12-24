@@ -80,7 +80,8 @@ check(r2.status != 0 && !FileManager.default.fileExists(atPath: target2.path), "
 try? FileManager.default.removeItem(at: tmpDir)
 
 let realState = LidSleep.isSleepDisabled()
-if !LidSleep.isAuthorized() {
+let hasPasswordlessPmset = (try? Shell.run(LidSleep.sudo, ["-n", "-l", LidSleep.pmset, "-a", "disablesleep", "1"]).status == 0) ?? false
+if !LidSleep.isAuthorized() && !hasPasswordlessPmset {
     // 没有授权时：sudo -n 直接失败、不弹密码框，系统设置不变
     var thrownNotAuthorized = false
     do { try LidSleep.setSleepDisabled(true) } catch LidSleep.Failure.notAuthorized { thrownNotAuthorized = true } catch {}

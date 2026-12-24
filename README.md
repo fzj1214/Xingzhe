@@ -38,14 +38,16 @@ sudo pmset -a disablesleep 0
 
 ## 安装
 
-### 方式一：下载 Release（Apple Silicon，macOS 14+）
+### 方式一：下载 Release（macOS / Windows）
 
-前往 [Releases](https://github.com/fzj1214/Xingzhe/releases) 下载 `Xingzhe-v*-arm64.zip`，解压后将 `醒着.app` 拖入 `/Applications`。
+前往 [Releases](https://github.com/fzj1214/Xingzhe/releases) 下载对应平台压缩包：
 
-> 本应用使用本地 ad-hoc 签名，未经过 Apple 公证。首次打开如果提示「已损坏」或「无法验证开发者」，在终端执行一次即可：
-> ```sh
-> xattr -cr /Applications/醒着.app
-> ```
+- **macOS（Apple Silicon，macOS 14+）**：下载 `Xingzhe-v*-macos-arm64.zip`，解压后将 `醒着.app` 拖入 `/Applications`。
+  > 本应用使用本地 ad-hoc 签名，未经过 Apple 公证。首次打开如果提示「已损坏」或「无法验证开发者」，在终端执行一次即可：
+  > ```sh
+  > xattr -cr /Applications/醒着.app
+  > ```
+- **Windows 11 x64**：下载 `Xingzhe-v*-windows-x64.zip`，解压后直接运行 `醒着.exe`（已内置 .NET 运行时，无需安装 SDK；如遇 SmartScreen 提示，点「更多信息」→「仍要运行」）。详见 [Windows 版说明](windows/README.md)。
 
 ### 方式二：本地源码构建
 

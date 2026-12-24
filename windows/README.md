@@ -1,6 +1,6 @@
 # 醒着 · Windows 版
 
-「醒着」是一个中文托盘工具，适合需要让电脑在无人操作时继续运行的任务。Windows 版使用 C#、WPF 和 Windows 电源 API，目标系统为 Windows 11 x64。使用源码时，先按下方的[构建说明](#从源码构建)生成 `dist\醒着.exe`。
+「醒着」是一个中文托盘工具，适合需要让电脑在无人操作时继续运行的任务。Windows 版使用 C#、WPF 和 Windows 电源 API，目标系统为 Windows 11 x64。可直接从 [GitHub Releases](https://github.com/fzj1214/Xingzhe/releases) 下载 `Xingzhe-v*-windows-x64.zip` 解压运行；若从源码构建，先按下方的[构建说明](#从源码构建)生成 `dist\醒着.exe`。
 
 ## 开始使用
 
